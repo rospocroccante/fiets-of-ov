@@ -29,7 +29,7 @@ from contextlib import nullcontext
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import and_, func, or_, select, update
+from sqlalchemy import and_, any_, func, or_, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -81,19 +81,19 @@ async def due_trip_alerts(
     window_start = now.time()
     window_end = (now + timedelta(minutes=lead_minutes)).time()
 
-    # `days` is a Postgres SmallInteger ARRAY; `.any(weekday)` -> "weekday = ANY(days)".
+    # `days` is a Postgres SmallInteger ARRAY; this gives "weekday = ANY(days)".
     if window_end < window_start:
         # Wrapped past midnight: [window_start, 23:59:59] belongs to today's recurrence,
         # [00:00, window_end] to tomorrow's — each portion carries its own weekday, so a
         # Monday-only 00:05 alert is due Sunday night, not Monday night.
         tomorrow = (now + timedelta(days=1)).isoweekday()
         due_cond = or_(
-            and_(TripAlert.days.any(weekday), TripAlert.departure_time >= window_start),
-            and_(TripAlert.days.any(tomorrow), TripAlert.departure_time <= window_end),
+            and_(weekday == any_(TripAlert.days), TripAlert.departure_time >= window_start),
+            and_(tomorrow == any_(TripAlert.days), TripAlert.departure_time <= window_end),
         )
     else:
         due_cond = and_(
-            TripAlert.days.any(weekday),
+            weekday == any_(TripAlert.days),
             TripAlert.departure_time >= window_start,
             TripAlert.departure_time <= window_end,
         )

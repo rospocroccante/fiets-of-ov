@@ -62,6 +62,7 @@ extend-immutable-calls = [
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
 # Put the project root on sys.path so `import app` works under the `pytest` console script
 # (not just `python -m pytest`), independent of the editable install's state.
