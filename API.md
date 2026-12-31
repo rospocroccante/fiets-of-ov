@@ -1,6 +1,6 @@
 # Fiets of OV — API Guide
 
-**Base URL:** `https://fiets.89.125.35.116.sslip.io/api`
+**Base URL:** `http://localhost:8000`
 
 Fiets of OV answers one question for a trip in Amsterdam: **bike, or public transport?**
 It routes both options (OpenTripPlanner over GTFS + OSM), checks the Buienradar rain
@@ -22,7 +22,7 @@ the verdict.
 | `to`   | Destination — a place name or `"lat,lon"` |
 
 ```bash
-curl "https://fiets.89.125.35.116.sslip.io/api/v1/advice?from=Centraal%20Station&to=Vondelpark"
+curl "http://localhost:8000/v1/advice?from=Centraal%20Station&to=Vondelpark"
 ```
 
 Real response:
@@ -51,7 +51,7 @@ itinerary** (legs, distances, timestamps, drawable geometry) — this is what th
 app renders on the map.
 
 ```bash
-curl "https://fiets.89.125.35.116.sslip.io/api/v1/plan?from=Centraal%20Station&to=Vondelpark"
+curl "http://localhost:8000/v1/plan?from=Centraal%20Station&to=Vondelpark"
 ```
 
 Response shape (geometry trimmed):
@@ -89,7 +89,7 @@ GVB stops around a point, nearest first.
 | `radius` | Search radius in metres (1..5000, default 500) |
 
 ```bash
-curl "https://fiets.89.125.35.116.sslip.io/api/v1/stops?lat=52.3791&lon=4.9003&radius=300"
+curl "http://localhost:8000/v1/stops?lat=52.3791&lon=4.9003&radius=300"
 ```
 
 Real response (trimmed):
@@ -112,7 +112,7 @@ Real response (trimmed):
 ## Health: `GET /health`
 
 ```bash
-curl "https://fiets.89.125.35.116.sslip.io/api/health"
+curl "http://localhost:8000/health"
 # {"status":"ok"}
 ```
 
@@ -127,7 +127,7 @@ tell you *before you leave* whether today is a bike day.
 ### 1. Register — `POST /v1/auth/register`
 
 ```bash
-curl -X POST "https://fiets.89.125.35.116.sslip.io/api/v1/auth/register" \
+curl -X POST "http://localhost:8000/v1/auth/register" \
   -H "Content-Type: application/json" \
   -d '{"email": "you@example.com", "password": "at-least-8-chars"}'
 ```
@@ -137,7 +137,7 @@ curl -X POST "https://fiets.89.125.35.116.sslip.io/api/v1/auth/register" \
 ### 2. Log in — `POST /v1/auth/token` (OAuth2 password form; email goes in `username`)
 
 ```bash
-curl -X POST "https://fiets.89.125.35.116.sslip.io/api/v1/auth/token" \
+curl -X POST "http://localhost:8000/v1/auth/token" \
   -d "username=you@example.com&password=at-least-8-chars"
 ```
 
@@ -148,7 +148,7 @@ curl -X POST "https://fiets.89.125.35.116.sslip.io/api/v1/auth/token" \
 `days` are ISO weekdays (Mon=1 .. Sun=7); `departure_time` is naive local `HH:MM`.
 
 ```bash
-curl -X POST "https://fiets.89.125.35.116.sslip.io/api/v1/trip-alerts" \
+curl -X POST "http://localhost:8000/v1/trip-alerts" \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{"label": "Commute", "from": null, "origin": "Centraal Station",
        "destination": "Vondelpark", "departure_time": "08:30", "days": [1,2,3,4,5]}'
